@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Algorithms — The Easy Way</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chalk-white: #f5f0e8;
+    --board-green: #1a3a2a;
+    --board-dark: #122518;
+    --board-mid: #1f4530;
+    --chalk-yellow: #f0d060;
+    --chalk-pink: #e87878;
+    --chalk-blue: #78b4e8;
+    --chalk-orange: #e8a060;
+    --chalk-purple: #b878e8;
+    --chalk-teal: #60d0c0;
+    --dust: rgba(245,240,232,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--board-dark);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--chalk-white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Chalkboard texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px),
+      repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(0,0,0,0.02) 4px, rgba(0,0,0,0.02) 8px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 60px 0 40px;
+    position: relative;
+  }
+
+  .teacher-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(245,240,232,0.08);
+    border: 1px solid rgba(245,240,232,0.15);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--chalk-teal);
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(42px, 7vw, 72px);
+    color: var(--chalk-white);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  h1 span { color: var(--chalk-yellow); }
+
+  .subtitle {
+    font-size: 16px;
+    color: rgba(245,240,232,0.6);
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* NAV PILLS */
+  .nav-pills {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .pill {
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.25s;
+    background: rgba(245,240,232,0.06);
+    color: rgba(245,240,232,0.7);
+    letter-spacing: 0.02em;
+  }
+
+  .pill:hover, .pill.active {
+    background: var(--chalk-yellow);
+    color: var(--board-dark);
+    border-color: var(--chalk-yellow);
+  }
+
+  /* SECTION */
+  .section-label {
+    font-family: 'Caveat', cursive;
+    font-size: 28px;
+    color: var(--chalk-teal);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(96,208,192,0.25);
+  }
+
+  /* ALGORITHM CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+
+  .card {
+    background: var(--board-mid);
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid rgba(245,240,232,0.07);
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(245,240,232,0.15);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .card.expanded {
+    grid-column: 1 / -1;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: rgba(245,240,232,0.07);
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--chalk-white);
+    margin-bottom: 4px;
+  }
+
+  .card-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .card-analogy {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--chalk-yellow);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  .card-desc {
+    font-size: 14px;
+    color: rgba(245,240,232,0.72);
+    line-height: 1.7;
+  }
+
+  .card-details {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(245,240,232,0.08);
+  }
+
+  .card.open .card-details { display: block; }
+
+  .detail-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .detail-chip {
+    background: rgba(245,240,232,0.06);
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .detail-chip-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 4px;
+  }
+
+  .detail-chip-val {
+    font-size: 13px;
+    color: var(--chalk-white);
+  }
+
+  .uses-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .use-tag {
+    background: rgba(245,240,232,0.06);
+    border: 1px solid rgba(245,240,232,0.1);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(245,240,232,0.8);
+  }
+
+  .expand-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: rgba(245,240,232,0.35);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .expand-hint span { font-size: 16px; transition: transform 0.2s; }
+  .card.open .expand-hint span { transform: rotate(180deg); }
+
+  /* VISUAL EXPLAINER BOX */
+  .chalk-box {
+    background: var(--board-mid);
+    border: 1.5px dashed rgba(245,240,232,0.2);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 60px;
+  }
+
+  .chalk-box h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: var(--chalk-yellow);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .comparison-table th {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 16px;
+    color: var(--chalk-teal);
+    border-bottom: 1px solid rgba(245,240,232,0.1);
+  }
+
+  .comparison-table td {
+    padding: 12px 16px;
+    color: rgba(245,240,232,0.75);
+    border-bottom: 1px solid rgba(245,240,232,0.05);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .comparison-table tr:hover td { background: rgba(245,240,232,0.03); }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  /* REGRESSION VISUAL */
+  .regression-visual {
+    background: var(--board-dark);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 8px;
+  }
+
+  .canvas-label {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: rgba(245,240,232,0.45);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* CHEAT SHEET */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .cheat-card {
+    background: rgba(245,240,232,0.04);
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .cheat-card h4 {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--chalk-white);
+  }
+
+  .cheat-card p {
+    font-size: 13px;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.6;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.3s; }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: rgba(245,240,232,0.35);
+    padding-top: 40px;
+    border-top: 1px solid rgba(245,240,232,0.07);
+  }
+
+  .highlight { color: var(--chalk-yellow); }
+  .highlight-blue { color: var(--chalk-blue); }
+  .highlight-pink { color: var(--chalk-pink); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="teacher-badge">📖 Classroom Edition · ML Made Simple</div>
+    <h1>Machine Learning <span>Algorithms</span><br>— The Easy Way</h1>
+    <p class="subtitle">No math jargon. Just real-world analogies, clear explanations, and when to actually use each one.</p>
+    <div class="nav-pills">
+      <div class="pill active" onclick="filterCards('all')">All Algorithms</div>
+      <div class="pill" onclick="filterCards('regression')">Regression</div>
+      <div class="pill" onclick="filterCards('classification')">Classification</div>
+      <div class="pill" onclick="filterCards('clustering')">Clustering</div>
+      <div class="pill" onclick="filterCards('ensemble')">Ensemble</div>
+    </div>
+  </header>
+
+  <!-- REGRESSION SECTION -->
+  <div class="section-label" id="sec-regression">📈 Regression Algorithms</div>
+  <div class="cards-grid" id="cards-regression">
+
+    <div class="card" data-type="regression" style="--accent: #f0d060" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">📏</div>
+        <div>
+          <div class="card-title">Linear Regression</div>
+          <div class="card-tag">Regression · Foundational</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Think of it as drawing the BEST possible straight line through a scatter of dots.</div>
+      <div class="card-desc">Predicts a number based on other numbers. It finds the relationship between your input and output by fitting a straight line to the data.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Output</div><div class="detail-chip-val">Continuous number</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Complexity</div><div class="detail-chip-val">⭐ Very Easy</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Training Speed</div><div class="detail-chip-val">⚡ Instant</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Predicting house price based on size. Bigger house → higher price. The algorithm finds exactly how much the price increases per square meter.
+          <br><br>
+          <strong style="color:var(--chalk-teal)">Formula intuition:</strong> Price = m × Size + b &nbsp;→ m is the slope, b is the base price
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🏠 House price prediction</span>
+          <span class="use-tag">📈 Stock trends</span>
+          <span class="use-tag">🌡️ Weather forecasting</span>
+          <span class="use-tag">💰 Sales forecasting</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="regression" style="--accent: #e8a060" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🌀</div>
+        <div>
+          <div class="card-title">Polynomial Regression</div>
+          <div class="card-tag">Regression · Curved</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Like Linear Regression, but now you're allowed to draw a CURVED line instead of straight.</div>
+      <div class="card-desc">When the relationship between variables is not a straight line, polynomial regression bends the line to fit the curve in the data.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Output</div><div class="detail-chip-val">Continuous number</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Complexity</div><div class="detail-chip-val">⭐⭐ Easy</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Risk</div><div class="detail-chip-val">⚠️ Can overfit</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> A car's speed vs fuel efficiency isn't straight — it curves. Polynomial regression captures that curve perfectly.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🚗 Fuel efficiency curves</span>
+          <span class="use-tag">🦠 Disease spread modeling</span>
+          <span class="use-tag">📉 Economic cycles</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="regression" style="--accent: #78b4e8" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🎯</div>
+        <div>
+          <div class="card-title">Logistic Regression</div>
+          <div class="card-tag">Classification (despite the name!)</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 "Will this patient get diabetes — YES or NO?" It gives a PROBABILITY, then decides.</div>
+      <div class="card-desc">Despite having "regression" in its name, it's used for classification. It predicts a probability (0 to 1) and converts it to a category like Yes/No or True/False.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Output</div><div class="detail-chip-val">Probability (0–1)</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Complexity</div><div class="detail-chip-val">⭐ Very Easy</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Use for</div><div class="detail-chip-val">Binary decisions</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Email spam detection. The algorithm outputs 0.92 probability of spam → rounds to "Spam". 0.12 → "Not Spam".
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">📧 Spam detection</span>
+          <span class="use-tag">🏥 Disease diagnosis</span>
+          <span class="use-tag">💳 Fraud detection</span>
+          <span class="use-tag">✅ Pass/Fail prediction</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="regression" style="--accent: #b878e8" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🧊</div>
+        <div>
+          <div class="card-title">Ridge & Lasso Regression</div>
+          <div class="card-tag">Regression · Regularized</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Like Linear Regression, but with a PENALTY system — it punishes overly complex models to keep them honest.</div>
+      <div class="card-desc">These add a "complexity penalty" to prevent the model from memorizing the training data instead of learning real patterns. Ridge keeps all features; Lasso can eliminate unimportant ones entirely.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Ridge</div><div class="detail-chip-val">Shrinks weights</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Lasso</div><div class="detail-chip-val">Removes features</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Use when</div><div class="detail-chip-val">Many features</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Predicting rent using 50 features — most are noise. Lasso automatically zeroes out irrelevant features like "distance to nearest library" and keeps what matters.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🏗️ High-dimensional data</span>
+          <span class="use-tag">🧬 Genomics</span>
+          <span class="use-tag">💹 Finance models</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+  </div>
+
+  <!-- CLASSIFICATION SECTION -->
+  <div class="section-label" id="sec-classification">🏷️ Classification Algorithms</div>
+  <div class="cards-grid" id="cards-classification">
+
+    <div class="card" data-type="classification" style="--accent: #e87878" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🌳</div>
+        <div>
+          <div class="card-title">Decision Tree</div>
+          <div class="card-tag">Classification & Regression</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Imagine a game of 20 Questions — each question narrows down to the answer.</div>
+      <div class="card-desc">A flowchart-like structure where each node asks a yes/no question. It splits data based on the most informative questions until it reaches a final answer.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Output</div><div class="detail-chip-val">Class or number</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Interpretable</div><div class="detail-chip-val">✅ Very clear</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Weakness</div><div class="detail-chip-val">Overfits easily</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> "Is this loan applicant risky?" → Age &gt; 30? → Has savings? → Employed? → Each branch narrows down to Approve or Reject.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">💳 Loan approval</span>
+          <span class="use-tag">🏥 Medical diagnosis</span>
+          <span class="use-tag">🛒 Customer segmentation</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="classification" style="--accent: #60d0c0" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">👥</div>
+        <div>
+          <div class="card-title">K-Nearest Neighbors (KNN)</div>
+          <div class="card-tag">Classification & Regression</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 "Tell me who your friends are, and I'll tell you who you are." — It looks at the K closest data points to make a decision.</div>
+      <div class="card-desc">KNN finds the K most similar data points and votes on the answer. Simple but powerful for many tasks. No training needed — it just memorizes the data.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">K=?</div><div class="detail-chip-val">You decide (e.g. 5)</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Training</div><div class="detail-chip-val">None (lazy learner)</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Weakness</div><div class="detail-chip-val">Slow on large data</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> You walk into a new city. You ask 5 nearest people for a restaurant recommendation. You go with the majority vote. That's KNN!
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🎬 Recommendation systems</span>
+          <span class="use-tag">🖼️ Image recognition</span>
+          <span class="use-tag">🧬 Gene classification</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="classification" style="--accent: #f0d060" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">📐</div>
+        <div>
+          <div class="card-title">Support Vector Machine (SVM)</div>
+          <div class="card-tag">Classification · Powerful</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Draw the WIDEST possible road between two groups. The road's center is your dividing line.</div>
+      <div class="card-desc">SVM finds the best boundary (hyperplane) that separates classes with the maximum margin. It's excellent for high-dimensional data and non-linear boundaries using the "kernel trick."</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Output</div><div class="detail-chip-val">Class label</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Complexity</div><div class="detail-chip-val">⭐⭐⭐ Medium</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Best for</div><div class="detail-chip-val">Clear separation</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Cancer detection from cell images. SVM draws the clearest boundary between cancerous and healthy cells, even in complex, high-dimensional feature spaces.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🩺 Medical imaging</span>
+          <span class="use-tag">📝 Text classification</span>
+          <span class="use-tag">🔬 Bioinformatics</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="classification" style="--accent: #e8a060" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🔔</div>
+        <div>
+          <div class="card-title">Naive Bayes</div>
+          <div class="card-tag">Classification · Probabilistic</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 A detective who assumes all clues are independent — still reaches correct conclusions most of the time.</div>
+      <div class="card-desc">Based on Bayes' Theorem. It calculates the probability of each class and picks the most likely one. "Naive" because it assumes all features are independent of each other.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Speed</div><div class="detail-chip-val">⚡ Extremely fast</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Data needed</div><div class="detail-chip-val">Works with little</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Best for</div><div class="detail-chip-val">Text data</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Spam filter — the word "lottery" appears 80% of the time in spam. "Buy now" appears 70% of the time in spam. Seeing both words? Spam probability is very high.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">📧 Spam filtering</span>
+          <span class="use-tag">😊 Sentiment analysis</span>
+          <span class="use-tag">📰 News categorization</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+  </div>
+
+  <!-- ENSEMBLE SECTION -->
+  <div class="section-label">🌲 Ensemble & Advanced Methods</div>
+  <div class="cards-grid" id="cards-ensemble">
+
+    <div class="card" data-type="ensemble" style="--accent: #60d0c0" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🌲</div>
+        <div>
+          <div class="card-title">Random Forest</div>
+          <div class="card-tag">Ensemble · Most Reliable</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Instead of asking ONE expert, ask 100 experts and take the majority vote. That's wisdom of the crowd!</div>
+      <div class="card-desc">Builds hundreds of decision trees, each slightly different. All trees vote and the majority wins. This dramatically reduces the overfitting problem of single trees.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Accuracy</div><div class="detail-chip-val">⭐⭐⭐⭐ High</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Robust to</div><div class="detail-chip-val">Noise & missing data</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Speed</div><div class="detail-chip-val">Medium (parallelizable)</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Netflix's early recommendation engine. 500 decision trees each vote on "Will user like this movie?" Result is the majority vote.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🎬 Recommendations</span>
+          <span class="use-tag">🏥 Diagnosis</span>
+          <span class="use-tag">💳 Fraud detection</span>
+          <span class="use-tag">📊 Feature importance</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="ensemble" style="--accent: #e87878" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🚀</div>
+        <div>
+          <div class="card-title">Gradient Boosting (XGBoost)</div>
+          <div class="card-tag">Ensemble · Competition Winner</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Each new student in class SPECIFICALLY studies what the previous student got WRONG. Errors get corrected one by one.</div>
+      <div class="card-desc">Builds trees sequentially, where each tree fixes the mistakes of the previous one. XGBoost is a fast, powerful version — it wins most Kaggle data science competitions.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Accuracy</div><div class="detail-chip-val">⭐⭐⭐⭐⭐ Best</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Risk</div><div class="detail-chip-val">Can overfit</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Tuning needed</div><div class="detail-chip-val">Yes (learning rate etc.)</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Predicting which customers will churn. XGBoost systematically learns from every misclassified customer until it becomes extremely accurate.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🏆 Competitions</span>
+          <span class="use-tag">📊 Structured data</span>
+          <span class="use-tag">🔮 Prediction tasks</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+  </div>
+
+  <!-- CLUSTERING SECTION -->
+  <div class="section-label">🔵 Clustering Algorithms</div>
+  <div class="cards-grid" id="cards-clustering">
+
+    <div class="card" data-type="clustering" style="--accent: #78b4e8" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🫧</div>
+        <div>
+          <div class="card-title">K-Means Clustering</div>
+          <div class="card-tag">Unsupervised · Grouping</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Organize a messy room into K piles — group similar items together with no instructions given.</div>
+      <div class="card-desc">Groups data into K clusters based on similarity. It assigns each point to the nearest cluster center, then recalculates centers. Repeats until stable. No labels needed.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Supervised?</div><div class="detail-chip-val">No (unsupervised)</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">You provide</div><div class="detail-chip-val">Number of clusters K</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Speed</div><div class="detail-chip-val">⚡ Fast</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> An e-commerce site with 1 million customers. K-Means groups them into: "bargain hunters", "luxury buyers", "seasonal shoppers" — automatically, without any labels.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🛒 Customer segmentation</span>
+          <span class="use-tag">🖼️ Image compression</span>
+          <span class="use-tag">📍 Location clustering</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+    <div class="card" data-type="clustering" style="--accent: #b878e8" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-icon">🧠</div>
+        <div>
+          <div class="card-title">Neural Networks / Deep Learning</div>
+          <div class="card-tag">Advanced · All Tasks</div>
+        </div>
+      </div>
+      <div class="card-analogy">🧠 Inspired by the human brain — millions of tiny switches (neurons) learn to activate in patterns from examples.</div>
+      <div class="card-desc">Layers of interconnected nodes transform input data into complex learned representations. Deep learning (many layers) powers modern AI — images, speech, language, games.</div>
+      <div class="card-details">
+        <div class="detail-row">
+          <div class="detail-chip"><div class="detail-chip-label">Complexity</div><div class="detail-chip-val">⭐⭐⭐⭐⭐</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Data needed</div><div class="detail-chip-val">A LOT</div></div>
+          <div class="detail-chip"><div class="detail-chip-label">Power</div><div class="detail-chip-val">Unmatched</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(245,240,232,0.7); line-height:1.7; margin-bottom:12px;">
+          <strong style="color:var(--chalk-yellow)">Real Example:</strong> Face recognition on your phone. It has seen millions of faces, and learned which pixel patterns mean "this is a nose" vs "this is an eye" — completely on its own.
+        </div>
+        <div class="uses-list">
+          <span class="use-tag">🖼️ Image recognition</span>
+          <span class="use-tag">🗣️ Voice assistants</span>
+          <span class="use-tag">🌐 Language translation</span>
+          <span class="use-tag">🎮 Game AI</span>
+        </div>
+      </div>
+      <div class="expand-hint"><span>▼</span> Click to expand</div>
+    </div>
+
+  </div>
+
+  <!-- QUICK REFERENCE TABLE -->
+  <div class="chalk-box">
+    <h2>📋 Quick Reference — Which Algorithm to Pick?</h2>
+    <table class="comparison-table">
+      <tr>
+        <th>Algorithm</th>
+        <th>Your goal</th>
+        <th>Data type</th>
+        <th>Interpretable?</th>
+        <th>Best use case</th>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#f0d060"></span>Linear Regression</td>
+        <td>Predict a number</td>
+        <td>Numeric</td>
+        <td>✅ Very clear</td>
+        <td>House prices, sales</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#78b4e8"></span>Logistic Regression</td>
+        <td>Yes/No decision</td>
+        <td>Any</td>
+        <td>✅ Clear</td>
+        <td>Spam, medical</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#e87878"></span>Decision Tree</td>
+        <td>Classify or predict</td>
+        <td>Any</td>
+        <td>✅ Very clear</td>
+        <td>Loan approval</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#60d0c0"></span>KNN</td>
+        <td>Classify similar items</td>
+        <td>Any</td>
+        <td>✅ Intuitive</td>
+        <td>Recommendations</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#f0d060"></span>Random Forest</td>
+        <td>High accuracy</td>
+        <td>Any structured</td>
+        <td>⚠️ Somewhat</td>
+        <td>General purpose</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#e87878"></span>XGBoost</td>
+        <td>Best accuracy</td>
+        <td>Structured</td>
+        <td>❌ Black box</td>
+        <td>Competitions, finance</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#e8a060"></span>SVM</td>
+        <td>Clear boundaries</td>
+        <td>High-dimensional</td>
+        <td>⚠️ Partially</td>
+        <td>Image/text classify</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#78b4e8"></span>K-Means</td>
+        <td>Find natural groups</td>
+        <td>Any (no labels)</td>
+        <td>✅ Visual</td>
+        <td>Customer segments</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#b878e8"></span>Neural Networks</td>
+        <td>Complex patterns</td>
+        <td>Images, text, audio</td>
+        <td>❌ Black box</td>
+        <td>AI applications</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- CHEAT SHEET -->
+  <div class="section-label">🔑 The Golden Rules to Remember</div>
+  <div class="cheat-grid" style="margin-bottom:60px">
+    <div class="cheat-card" style="--accent:#f0d060">
+      <h4>Start Simple</h4>
+      <p>Always try Linear or Logistic Regression first. If it works well enough — stop there. Complexity is a cost.</p>
+    </div>
+    <div class="cheat-card" style="--accent:#e87878">
+      <h4>Supervised vs Unsupervised</h4>
+      <p>Have labels? → Supervised (e.g. Decision Tree). No labels? → Unsupervised (e.g. K-Means clustering).</p>
+    </div>
+    <div class="cheat-card" style="--accent:#60d0c0">
+      <h4>Predict Number vs Category</h4>
+      <p>Predicting a price or temperature? → Regression. Predicting spam or cancer? → Classification.</p>
+    </div>
+    <div class="cheat-card" style="--accent:#78b4e8">
+      <h4>More Data Isn't Always Better</h4>
+      <p>KNN gets slow with big data. Naive Bayes actually works great with small data. Match algorithm to data size.</p>
+    </div>
+    <div class="cheat-card" style="--accent:#b878e8">
+      <h4>Overfitting is Public Enemy #1</h4>
+      <p>If your model is perfect on training data but bad on new data — it memorized, not learned. Use regularization or ensemble methods.</p>
+    </div>
+    <div class="cheat-card" style="--accent:#e8a060">
+      <h4>Interpretability vs Accuracy Trade-off</h4>
+      <p>Linear Regression: easy to explain to a boss. Neural Network: accurate but hard to explain WHY it made a decision.</p>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    "The best algorithm is the one that solves YOUR problem with the data YOU have." — Every ML teacher ever 📝
+  </div>
+
+</div>
+
+<script>
+  function toggleCard(card) {
+    const isOpen = card.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+    // Open if wasn't open
+    if (!isOpen) card.classList.add('open');
+  }
+
+  function filterCards(type) {
+    // Update pills
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      if (type === 'all' || card.dataset.type === type) {
+        card.style.display = '';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(16px)';
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.3s, transform 0.3s';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, 50);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
